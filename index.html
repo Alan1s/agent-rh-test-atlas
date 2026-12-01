@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent-RH Test Atlas</title>
+<style>
+  :root { --ink:#1f2430; --mid:#586074; --line:#d9dde6; --bg:#f6f7fa; --card:#fff; --accent:#3b5bdb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  header { padding:1.5rem 1.25rem 0.5rem; max-width:920px; margin:0 auto; }
+  h1 { margin:0 0 0.25rem; font-size:1.5rem; }
+  header p { margin:0; color:var(--mid); font-size:0.92rem; }
+  nav { max-width:920px; margin:1rem auto 0; padding:0 1.25rem; display:flex; gap:0.5rem; border-bottom:1px solid var(--line); }
+  nav button { background:none; border:none; padding:0.6rem 0.9rem; font:inherit; cursor:pointer; color:var(--mid); border-bottom:3px solid transparent; }
+  nav button.on { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+  main { max-width:920px; margin:0 auto; padding:1.25rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1rem; margin-bottom:0.75rem; }
+  .card h3 { margin:0 0 0.4rem; font-size:1rem; }
+  .card h2 { margin:0 0 0.5rem; font-size:0.95rem; }
+  .muted { color:var(--mid); font-size:0.85rem; }
+  .badge { display:inline-block; font-size:0.72rem; padding:0.1rem 0.5rem; margin:0 0.3rem 0.3rem 0; border:1px solid var(--line); border-radius:99px; background:#eef0f6; }
+  .badge.CONFIRMED { background:#e3f4e8; border-color:#a8d5b5; }
+  .badge.INFERRED { background:#fff4d6; border-color:#e8d38a; }
+  .badge.RECOMMENDED { background:#e8eefc; border-color:#a9bdf0; }
+  .badge.High { background:#fde7e7; border-color:#f0b3b3; }
+  dl { margin:0.5rem 0 0; }
+  dt { font-weight:600; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--mid); margin-top:0.5rem; }
+  dd { margin:0.1rem 0 0; font-size:0.92rem; }
+  .filters { display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem; }
+  select { font:inherit; padding:0.35rem 0.5rem; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .num { font-size:1.8rem; font-weight:700; }
+  ul.legend { margin:0; padding-left:1.1rem; font-size:0.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent-RH Test Atlas</h1>
+  <p>Prototype test map for an HR assistant built with n8n (RAG over a policy manual + SQL lookup). Personal project built on my own course project; it contains no employer data.</p>
+</header>
+<nav>
+  <button data-tab="overview" class="on">Overview</button>
+  <button data-tab="flows">Flows</button>
+  <button data-tab="gaps">Gaps</button>
+</nav>
+<main id="view"></main>
+
+<script src="data/flows.js"></script>
+<script src="data/gaps.js"></script>
+<script>
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function badge(text, kind) { return el("span", "badge " + (kind || text), text); }
+function tally(list, key) {
+  var m = {};
+  list.forEach(function (x) { m[x[key]] = (m[x[key]] || 0) + 1; });
+  return m;
+}
+function statBox(title, counts) {
+  var c = el("div", "card");
+  c.appendChild(el("h2", null, title));
+  Object.keys(counts).forEach(function (k) {
+    var row = el("div");
+    row.appendChild(el("span", "num", String(counts[k])));
+    row.appendChild(el("span", "muted", "  " + k));
+    c.appendChild(row);
+  });
+  return c;
+}
+function field(dl, label, value) {
+  dl.appendChild(el("dt", null, label));
+  dl.appendChild(el("dd", null, value));
+}
+
+var views = {
+  overview: function (root) {
+    var intro = el("div", "card");
+    intro.appendChild(el("h2", null, "How to read this atlas"));
+    var ul = el("ul", "legend");
+    [
+      "CONFIRMED: read directly in the repo (system prompt, workflow nodes, SQL data).",
+      "INFERRED: deduced from the repo; needs to be verified by running the agent.",
+      "RECOMMENDED: a test I propose; the repo does not describe it.",
+      "Every status is not-started: the n8n trial used in the course expired, so nothing has been executed."
+    ].forEach(function (t) { ul.appendChild(el("li", null, t)); });
+    intro.appendChild(ul);
+    root.appendChild(intro);
+    var g = el("div", "grid");
+    g.appendChild(statBox("Flows by status", tally(FLOWS, "status")));
+    g.appendChild(statBox("Flows by origin", tally(FLOWS, "origin")));
+    g.appendChild(statBox("Flows by priority", tally(FLOWS, "priority")));
+    g.appendChild(statBox("Gaps by severity", tally(GAPS, "severity")));
+    root.appendChild(g);
+  },
+  flows: function (root) {
+    var f = el("div", "filters");
+    var sel = {};
+    [["origin", "Origin"], ["priority", "Priority"], ["type", "Type"], ["area", "Area"]].forEach(function (p) {
+      var s = el("select");
+      var o = el("option", null, "All " + p[1].toLowerCase());
+      o.value = "";
+      s.appendChild(o);
+      Object.keys(tally(FLOWS, p[0])).forEach(function (v) {
+        var op = el("option", null, v);
+        op.value = v;
+        s.appendChild(op);
+      });
+      s.addEventListener("change", draw);
+      sel[p[0]] = s;
+      f.appendChild(s);
+    });
+    root.appendChild(f);
+    var list = el("div");
+    root.appendChild(list);
+    function draw() {
+      list.textContent = "";
+      FLOWS.filter(function (x) {
+        return Object.keys(sel).every(function (k) { return !sel[k].value || x[k] === sel[k].value; });
+      }).forEach(function (x) {
+        var c = el("div", "card");
+        c.appendChild(el("h3", null, x.id + " - " + x.title));
+        c.appendChild(badge(x.origin));
+        c.appendChild(badge(x.priority));
+        c.appendChild(badge(x.type));
+        c.appendChild(badge(x.status));
+        var dl = el("dl");
+        field(dl, "Given", x.given);
+        field(dl, "When", x.when);
+        field(dl, "Then", x.then);
+        field(dl, "Tools involved", x.tools);
+        field(dl, "Evidence", x.evidence);
+        if (x.gaps.length) field(dl, "Related gaps", x.gaps.join(", "));
+        c.appendChild(dl);
+        list.appendChild(c);
+      });
+      if (!list.firstChild) list.appendChild(el("p", "muted", "No flows match these filters."));
+    }
+    draw();
+  },
+  gaps: function (root) {
+    GAPS.forEach(function (x) {
+      var c = el("div", "card");
+      c.appendChild(el("h3", null, x.id + " - " + x.title));
+      c.appendChild(badge(x.severity));
+      c.appendChild(badge(x.origin));
+      var dl = el("dl");
+      field(dl, "What", x.description);
+      field(dl, "Evidence", x.evidence);
+      field(dl, "Suggestion", x.suggestion);
+      if (x.flows.length) field(dl, "Related flows", x.flows.join(", "));
+      c.appendChild(dl);
+      root.appendChild(c);
+    });
+  }
+};
+
+function show(tab) {
+  var root = document.getElementById("view");
+  root.textContent = "";
+  views[tab](root);
+  document.querySelectorAll("nav button").forEach(function (b) {
+    b.classList.toggle("on", b.dataset.tab === tab);
+  });
+}
+document.querySelectorAll("nav button").forEach(function (b) {
+  b.addEventListener("click", function () { show(b.dataset.tab); });
+});
+show("overview");
+</script>
+</body>
+</html>
