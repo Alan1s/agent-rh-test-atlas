@@ -1,37 +1,37 @@
 # Agent-RH Test Atlas
 
-A small prototype of a **test atlas**: a static page that maps the test flows of an AI assistant, with the expected behaviour in Given/When/Then, the evidence behind each flow, the requirement gaps found, and the status of each test.
+Prototipo de un **atlas de pruebas**: una página estática que mapea los flujos de prueba de un asistente de IA, con el comportamiento esperado en Dado/Cuando/Entonces, la evidencia detrás de cada flujo, los huecos de requisitos encontrados y el estado de cada prueba.
 
-The system under study is [Agent-RH](https://github.com/Alan1s/Agent-RH), an HR assistant I built in a course with n8n (Cohere, Neon/Postgres, Telegram). It answers HR questions from a policy manual (RAG) and looks up vacation balances and hours bank in a SQL table.
+El sistema estudiado es [Agent-RH](https://github.com/Alan1s/Agent-RH), un asistente de RR. HH. que hice en un curso con n8n (Cohere, Neon/Postgres, Telegram). Responde dudas de RR. HH. desde un manual de políticas (RAG) y consulta en una tabla SQL el saldo de vacaciones y el banco de horas.
 
-## Why this exists
+## Por qué existe
 
-In my work as a QA analyst I use a test map to plan and track automation. This repo applies the same idea (data-driven pages, flows in Given/When/Then, labelled origin, gaps, status) to a public project of my own, so it can be shown without any employer data.
+En mi trabajo como analista QA uso un mapa de pruebas para planear y hacer seguimiento a la automatización. Este repo aplica la misma idea (páginas dirigidas por datos, flujos en Dado/Cuando/Entonces, origen etiquetado, huecos y estado) a un proyecto público mío, para poder mostrarlo sin datos de ningún empleador.
 
-## What is inside
+## Qué contiene
 
-| Path | Content |
+| Ruta | Contenido |
 |---|---|
-| `index.html` | Static page with three tabs: Overview, Flows, Gaps. No build step. |
-| `data/flows.js` | 15 test flows (Given/When/Then, tools, evidence, origin, priority, status). |
-| `data/gaps.js` | 6 requirement and design gaps with evidence and a suggestion. |
+| `index.html` | Página estática con tres pestañas: Resumen, Flujos, Huecos. Sin proceso de build. |
+| `data/flows.js` | 15 flujos de prueba (Dado/Cuando/Entonces, herramientas, evidencia, origen, prioridad, estado). |
+| `data/gaps.js` | 6 huecos de requisitos y de diseño con evidencia y una sugerencia. |
 
-To use it, download the repo and open `index.html` in a browser.
+Para usarlo, descarga el repo y abre `index.html` en un navegador.
 
-## How to read the labels
+## Cómo leer las etiquetas
 
-- **CONFIRMED**: read directly in the Agent-RH repo (system prompt, workflow nodes, SQL data).
-- **INFERRED**: deduced from the repo; it still needs to be verified by running the agent.
-- **RECOMMENDED**: a test I propose; the repo does not describe it.
+- **CONFIRMADO**: leído directamente en el repo de Agent-RH (prompt del sistema, nodos del workflow, datos SQL).
+- **INFERIDO**: deducido del repo; todavía falta verificarlo ejecutando el agente.
+- **RECOMENDADO**: una prueba que propongo yo; el repo no la describe.
 
-## Honest status
+## Estado, sin adornos
 
-- Nothing has been executed. The n8n trial I used in the course expired, so every flow is `not-started`.
-- The gaps come from reading the workflow, the system prompt and the data, not from running the agent.
-- This is an AI-assisted draft (I used Claude to build the page and a first version of the flows). The scenarios are being reviewed by me.
-- The company manual and the sample employee data come from the course material; they are fictional and not mine.
+- Nada se ha ejecutado. La prueba gratuita de n8n que usé en el curso venció, así que todos los flujos están en `sin-iniciar`.
+- Los huecos salen de leer el workflow, el prompt del sistema y los datos, no de ejecutar el agente.
+- Es un borrador hecho con ayuda de IA (usé Claude para armar la página y una primera versión de los flujos). Los escenarios los estoy revisando yo.
+- El manual de la empresa y los datos de empleados de ejemplo vienen del material del curso; son ficticios y no son míos.
 
-## Next steps
+## Próximos pasos
 
-- Run the flows against a working n8n instance and update the statuses.
-- Add an automated evaluation with Promptfoo (LLM-as-judge) to compare answers with the manual and the database (gap G-06).
+- Ejecutar los flujos contra una instancia de n8n que funcione y actualizar los estados.
+- Agregar una evaluación automática con Promptfoo (LLM como juez) para comparar las respuestas con el manual y con la base de datos (hueco G-06).
