@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,10 +21,10 @@
   .card h2 { margin:0 0 0.5rem; font-size:0.95rem; }
   .muted { color:var(--mid); font-size:0.85rem; }
   .badge { display:inline-block; font-size:0.72rem; padding:0.1rem 0.5rem; margin:0 0.3rem 0.3rem 0; border:1px solid var(--line); border-radius:99px; background:#eef0f6; }
-  .badge.CONFIRMED { background:#e3f4e8; border-color:#a8d5b5; }
-  .badge.INFERRED { background:#fff4d6; border-color:#e8d38a; }
-  .badge.RECOMMENDED { background:#e8eefc; border-color:#a9bdf0; }
-  .badge.High { background:#fde7e7; border-color:#f0b3b3; }
+  .badge.CONFIRMADO { background:#e3f4e8; border-color:#a8d5b5; }
+  .badge.INFERIDO { background:#fff4d6; border-color:#e8d38a; }
+  .badge.RECOMENDADO { background:#e8eefc; border-color:#a9bdf0; }
+  .badge.Alta { background:#fde7e7; border-color:#f0b3b3; }
   dl { margin:0.5rem 0 0; }
   dt { font-weight:600; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--mid); margin-top:0.5rem; }
   dd { margin:0.1rem 0 0; font-size:0.92rem; }
@@ -37,12 +37,12 @@
 <body>
 <header>
   <h1>Agent-RH Test Atlas</h1>
-  <p>Prototype test map for an HR assistant built with n8n (RAG over a policy manual + SQL lookup). Personal project built on my own course project; it contains no employer data.</p>
+  <p>Prototipo de mapa de pruebas para un asistente de RR. HH. hecho con n8n (RAG sobre un manual de políticas + consulta SQL). Proyecto personal sobre mi propio proyecto de curso; no contiene datos de ningún empleador.</p>
 </header>
 <nav>
-  <button data-tab="overview" class="on">Overview</button>
-  <button data-tab="flows">Flows</button>
-  <button data-tab="gaps">Gaps</button>
+  <button data-tab="overview" class="on">Resumen</button>
+  <button data-tab="flows">Flujos</button>
+  <button data-tab="gaps">Huecos</button>
 </nav>
 <main id="view"></main>
 
@@ -80,29 +80,29 @@ function field(dl, label, value) {
 var views = {
   overview: function (root) {
     var intro = el("div", "card");
-    intro.appendChild(el("h2", null, "How to read this atlas"));
+    intro.appendChild(el("h2", null, "Cómo leer este atlas"));
     var ul = el("ul", "legend");
     [
-      "CONFIRMED: read directly in the repo (system prompt, workflow nodes, SQL data).",
-      "INFERRED: deduced from the repo; needs to be verified by running the agent.",
-      "RECOMMENDED: a test I propose; the repo does not describe it.",
-      "Every status is not-started: the n8n trial used in the course expired, so nothing has been executed."
+      "CONFIRMADO: leído directamente en el repo (prompt del sistema, nodos del workflow, datos SQL).",
+      "INFERIDO: deducido del repo; falta verificarlo ejecutando el agente.",
+      "RECOMENDADO: una prueba que propongo yo; el repo no la describe.",
+      "Todos los estados son sin-iniciar: la prueba gratuita de n8n del curso venció, así que nada se ha ejecutado."
     ].forEach(function (t) { ul.appendChild(el("li", null, t)); });
     intro.appendChild(ul);
     root.appendChild(intro);
     var g = el("div", "grid");
-    g.appendChild(statBox("Flows by status", tally(FLOWS, "status")));
-    g.appendChild(statBox("Flows by origin", tally(FLOWS, "origin")));
-    g.appendChild(statBox("Flows by priority", tally(FLOWS, "priority")));
-    g.appendChild(statBox("Gaps by severity", tally(GAPS, "severity")));
+    g.appendChild(statBox("Flujos por estado", tally(FLOWS, "status")));
+    g.appendChild(statBox("Flujos por origen", tally(FLOWS, "origin")));
+    g.appendChild(statBox("Flujos por prioridad", tally(FLOWS, "priority")));
+    g.appendChild(statBox("Huecos por severidad", tally(GAPS, "severity")));
     root.appendChild(g);
   },
   flows: function (root) {
     var f = el("div", "filters");
     var sel = {};
-    [["origin", "Origin"], ["priority", "Priority"], ["type", "Type"], ["area", "Area"]].forEach(function (p) {
+    [["origin", "origen"], ["priority", "prioridad"], ["type", "tipo"], ["area", "área"]].forEach(function (p) {
       var s = el("select");
-      var o = el("option", null, "All " + p[1].toLowerCase());
+      var o = el("option", null, "Todos: " + p[1]);
       o.value = "";
       s.appendChild(o);
       Object.keys(tally(FLOWS, p[0])).forEach(function (v) {
@@ -129,16 +129,16 @@ var views = {
         c.appendChild(badge(x.type));
         c.appendChild(badge(x.status));
         var dl = el("dl");
-        field(dl, "Given", x.given);
-        field(dl, "When", x.when);
-        field(dl, "Then", x.then);
-        field(dl, "Tools involved", x.tools);
-        field(dl, "Evidence", x.evidence);
-        if (x.gaps.length) field(dl, "Related gaps", x.gaps.join(", "));
+        field(dl, "Dado", x.given);
+        field(dl, "Cuando", x.when);
+        field(dl, "Entonces", x.then);
+        field(dl, "Herramientas", x.tools);
+        field(dl, "Evidencia", x.evidence);
+        if (x.gaps.length) field(dl, "Huecos relacionados", x.gaps.join(", "));
         c.appendChild(dl);
         list.appendChild(c);
       });
-      if (!list.firstChild) list.appendChild(el("p", "muted", "No flows match these filters."));
+      if (!list.firstChild) list.appendChild(el("p", "muted", "Ningún flujo coincide con estos filtros."));
     }
     draw();
   },
@@ -149,10 +149,10 @@ var views = {
       c.appendChild(badge(x.severity));
       c.appendChild(badge(x.origin));
       var dl = el("dl");
-      field(dl, "What", x.description);
-      field(dl, "Evidence", x.evidence);
-      field(dl, "Suggestion", x.suggestion);
-      if (x.flows.length) field(dl, "Related flows", x.flows.join(", "));
+      field(dl, "Qué", x.description);
+      field(dl, "Evidencia", x.evidence);
+      field(dl, "Sugerencia", x.suggestion);
+      if (x.flows.length) field(dl, "Flujos relacionados", x.flows.join(", "));
       c.appendChild(dl);
       root.appendChild(c);
     });
